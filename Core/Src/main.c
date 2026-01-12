@@ -19,13 +19,14 @@
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
 #include "can.h"
+#include "dma.h"
 #include "spi.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "MCP2515.h"
-
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -105,8 +106,10 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_DMA_Init();
   MX_SPI1_Init();
   MX_CAN2_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
 
@@ -115,8 +118,9 @@ int main(void)
 
 
   MCP2515_Init();
-
-
+  extern uint8_t can_rx_flag;
+  extern uint8_t RxData_Low[8];
+  uint16_t last_ms = HAL_GetTick();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -124,7 +128,19 @@ int main(void)
   while (1)
   {
     MCP2515_Drive(1,300);
-    HAL_Delay(100);
+
+    MCP2515_Drive(1,0);
+
+    if (HAL_GetTick() - last_ms >= 1000)
+    {
+      HAL_UART_Transmit(&huart1 , RxData_Low, 8, 1000);
+      last_ms = HAL_GetTick();
+    }
+
+
+
+
+    //HAL_Delay(100);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
